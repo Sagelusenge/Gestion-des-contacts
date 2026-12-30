@@ -34,19 +34,30 @@ export function LoginView({ onLogin, theme, onThemeToggle }) {
       </button>
 
       <section className="login-panel" aria-labelledby="login-title">
-        <img
-          className="brand-mark cbca-logo"
-          src="/cbca-logo.png"
-          alt="Logo CBCA"
-          onError={(event) => {
-            event.currentTarget.onerror = null;
-            event.currentTarget.src = '/cbca-logo.jpg';
-          }}
-        />
-        <p className="eyebrow">Annuaire CBCA</p>
-        <h1 id="login-title">Connexion</h1>
+        <aside className="login-brand-panel">
+          <img
+            className="brand-mark cbca-logo"
+            src="/cbca-logo.png"
+            alt="Logo CBCA"
+            onError={(event) => {
+              event.currentTarget.onerror = null;
+              event.currentTarget.src = '/cbca-logo.jpg';
+            }}
+          />
+          <span className="login-brand-tag">Annuaire pastoral et administratif</span>
+          <h1>Communauté Baptiste au Centre de l’Afrique</h1>
+          <p className="login-brand-copy">Plateforme institutionnelle sécurisée dédiée à la coordination des serviteurs de Dieu, des postes ecclésiastiques, des entités et des fonctions administratives.</p>
+          <div className="login-brand-footer">
+            <span>« L’Ordre et la bienséance » — 1 Co 14 : 40</span>
+            <strong>CBCA · RDC</strong>
+          </div>
+        </aside>
 
-        <form className="login-form" onSubmit={handleSubmit}>
+        <div className="login-form-panel">
+          <p className="eyebrow">Espace sécurisé</p>
+          <h2 id="login-title">Connexion</h2>
+          <p className="login-intro">Saisissez vos identifiants pour accéder à votre espace.</p>
+          <form className="login-form" onSubmit={handleSubmit}>
           <label className="field">
             <span>Utilisateur</span>
             <div className="input-shell">
@@ -92,7 +103,8 @@ export function LoginView({ onLogin, theme, onThemeToggle }) {
             <Download size={18} />
             Telecharger APK Android
           </a>
-        </form>
+          </form>
+        </div>
       </section>
 
     </main>

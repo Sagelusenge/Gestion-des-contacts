@@ -27,6 +27,14 @@ Le seed cree l'admin initial :
 
 Les routes de lecture sont protegees par token JWT. Les routes d'ecriture sont reservees au role `admin`.
 
+Lorsqu'un administrateur cree un compte, l'utilisateur doit remplacer le mot de passe provisoire avant d'acceder aux autres fonctions. Au démarrage, l'API vérifie la colonne requise et applique automatiquement la migration 007 si nécessaire. Render l'exécute donc au redéploiement, avant d'ouvrir le port HTTP. Le compte MySQL configuré sur Render doit pouvoir modifier la table `users` (`ALTER TABLE`).
+
+Pour une application manuelle, la migration peut aussi être exécutée ainsi :
+
+```bash
+mysql -u root -p cbca_annuaire < ../database/migrations/007_require-first-login-password-change.sql
+```
+
 ## Endpoints
 
 - `GET /api/health`

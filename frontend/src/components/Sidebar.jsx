@@ -1,12 +1,12 @@
 import { BadgePlus, ContactRound, LayoutDashboard, LogOut, MapPinned, UserPlus, Users } from 'lucide-react';
 
 const navItems = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'directory', label: 'Annuaire', icon: ContactRound },
-  { id: 'addPastor', label: 'Ajouter Serviteur', icon: UserPlus, adminOnly: true },
-  { id: 'addPoste', label: 'Ajouter Entité', icon: MapPinned, adminOnly: true },
+  { id: 'dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
+  { id: 'directory', label: 'Annuaire pastoral', icon: ContactRound },
+  { id: 'addPastor', label: 'Gestion des serviteurs', icon: UserPlus, adminOnly: true },
+  { id: 'addPoste', label: 'Entités et postes', icon: MapPinned, adminOnly: true },
   { id: 'addFonction', label: 'Fonctions', icon: BadgePlus, adminOnly: true },
-  { id: 'users', label: 'Rôles & Utilisateurs', icon: Users, adminOnly: true }
+  { id: 'users', label: 'Rôles et utilisateurs', icon: Users, adminOnly: true }
 ];
 
 export function Sidebar({ activeView, onViewChange, onLogout, user }) {
@@ -26,7 +26,7 @@ export function Sidebar({ activeView, onViewChange, onLogout, user }) {
         />
         <div>
           <strong>CBCA Connect</strong>
-          <span>{isAdmin ? 'Administration' : 'Annuaire'}</span>
+          <span>{isAdmin ? 'Espace administrateur' : 'Annuaire officiel'}</span>
         </div>
       </div>
 
@@ -49,7 +49,7 @@ export function Sidebar({ activeView, onViewChange, onLogout, user }) {
 
       <button className="side-session" type="button" onClick={onLogout}>
         <LogOut size={20} />
-        <span>Session</span>
+        <span>Déconnexion</span>
       </button>
     </aside>
   );

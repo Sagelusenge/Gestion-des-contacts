@@ -12,6 +12,10 @@ export function authenticate(req, _res, next) {
 
   try {
     req.user = jwt.verify(token, env.jwt.secret);
+    const isPasswordChangeRequest = req.originalUrl.split('?')[0].endsWith('/auth/change-password');
+    if (req.user.mustChangePassword && !isPasswordChangeRequest) {
+      return next(httpError(403, 'PASSWORD_CHANGE_REQUIRED'));
+    }
     return next();
   } catch {
     return next(httpError(401, 'Session invalide ou expiree.'));

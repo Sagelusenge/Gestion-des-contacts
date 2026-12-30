@@ -239,6 +239,7 @@ export function UsersView({ token, currentUser }) {
                     <span style={{ fontSize: '12px', color: 'var(--color-text-secondary, #888)' }}>
                       Créé le {new Date(u.created_at).toLocaleDateString()}
                     </span>
+                    {u.must_change_password ? <span className="user-password-status">Changement requis à la première connexion</span> : null}
                   </div>
                 </div>
 

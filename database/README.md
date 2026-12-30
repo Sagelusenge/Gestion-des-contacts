@@ -8,6 +8,8 @@ mysql -u root -p < database/create-user.sql
 mysql -u root -p < database/seed.sql
 ```
 
+Pour une base déjà installée, appliquer les migrations dans l'ordre. La migration `007_require-first-login-password-change.sql` marque les nouveaux comptes créés par l'administrateur et impose le remplacement du mot de passe à leur première connexion. Le backend applique automatiquement cette migration au démarrage si la colonne n'existe pas encore.
+
 ## Tables
 
 `pastors` contient les informations privees de l'annuaire CBCA :

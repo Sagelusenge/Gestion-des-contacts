@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AddPastorView } from './components/AddPastorView.jsx';
 import { AddFonctionView } from './components/AddGradeView.jsx';
 import { AddPosteView } from './components/AddPosteView.jsx';
+import { ChangePasswordView } from './components/ChangePasswordView.jsx';
 import { DashboardView } from './components/DashboardView.jsx';
 import { DirectoryView } from './components/DirectoryView.jsx';
 import { LoginView } from './components/LoginView.jsx';
@@ -15,7 +16,7 @@ const THEME_KEY = 'cbca_theme';
 
 const pageMeta = {
   dashboard: {
-    title: 'Dashboard',
+    title: 'Tableau de bord',
     subtitle: 'Vue générale de l’annuaire pastoral CBCA'
   },
   directory: {
@@ -23,7 +24,7 @@ const pageMeta = {
     subtitle: 'Recherche rapide par nom, degré, entité ou région'
   },
   addPastor: {
-    title: 'Ajout des serviteurs',
+    title: 'Gestion des serviteurs',
     subtitle: 'Enregistrer un nouveau serviteur et ses coordonnées'
   },
   addPoste: {
@@ -113,6 +114,11 @@ export default function App() {
     setActiveView('dashboard');
   }
 
+  function handlePasswordChanged(nextSession) {
+    setSession(nextSession);
+    setActiveView('dashboard');
+  }
+
   function handleLogout() {
     localStorage.removeItem(SESSION_KEY);
     setSession(null);
@@ -125,6 +131,10 @@ export default function App() {
 
   if (!session) {
     return <LoginView onLogin={handleLogin} theme={theme} onThemeToggle={toggleTheme} />;
+  }
+
+  if (session.user?.mustChangePassword) {
+    return <ChangePasswordView session={session} onPasswordChanged={handlePasswordChanged} onLogout={handleLogout} />;
   }
 
   return (

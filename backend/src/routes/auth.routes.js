@@ -20,7 +20,7 @@ router.post(
     }
 
     const [users] = await pool.execute(
-      `SELECT id, username, password_hash, role
+      `SELECT id, username, password_hash, role, must_change_password
        FROM users
        WHERE username = :username
        LIMIT 1`,
@@ -37,7 +37,12 @@ router.post(
     }
 
     const token = jwt.sign(
-      { id: user.id, username: user.username, role: user.role },
+      {
+        id: user.id,
+        username: user.username,
+        role: user.role,
+        mustChangePassword: Boolean(user.must_change_password)
+      },
       env.jwt.secret,
       { expiresIn: env.jwt.expiresIn }
     );
@@ -47,8 +52,62 @@ router.post(
       user: {
         id: user.id,
         username: user.username,
-        role: user.role
+        role: user.role,
+        mustChangePassword: Boolean(user.must_change_password)
       }
+    });
+  })
+);
+
+router.post(
+  '/change-password',
+  authenticate,
+  asyncHandler(async (req, res) => {
+    const currentPassword = String(req.body.currentPassword || '');
+    const newPassword = String(req.body.newPassword || '');
+
+    if (!currentPassword || !newPassword) {
+      throw httpError(400, 'Mot de passe actuel et nouveau mot de passe requis.');
+    }
+
+    if (newPassword.length < 8) {
+      throw httpError(400, 'Le nouveau mot de passe doit comporter au moins 8 caractères.');
+    }
+
+    const [users] = await pool.execute(
+      `SELECT id, username, password_hash, role
+       FROM users
+       WHERE id = :id
+       LIMIT 1`,
+      { id: req.user.id }
+    );
+    const user = users[0];
+
+    if (!user || !(await bcrypt.compare(currentPassword, user.password_hash))) {
+      throw httpError(401, 'Le mot de passe actuel est incorrect.');
+    }
+
+    if (currentPassword === newPassword) {
+      throw httpError(400, 'Choisissez un nouveau mot de passe différent de l’actuel.');
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+    await pool.execute(
+      `UPDATE users
+       SET password_hash = :passwordHash, must_change_password = 0
+       WHERE id = :id`,
+      { passwordHash, id: user.id }
+    );
+
+    const token = jwt.sign(
+      { id: user.id, username: user.username, role: user.role },
+      env.jwt.secret,
+      { expiresIn: env.jwt.expiresIn }
+    );
+
+    res.json({
+      token,
+      user: { id: user.id, username: user.username, role: user.role, mustChangePassword: false }
     });
   })
 );
@@ -63,7 +122,7 @@ router.get(
   requireAdmin,
   asyncHandler(async (_req, res) => {
     const [users] = await pool.execute(
-      `SELECT id, username, role, created_at, updated_at
+      `SELECT id, username, role, must_change_password, created_at, updated_at
        FROM users
        ORDER BY created_at DESC`
     );
@@ -101,13 +160,13 @@ router.post(
 
     try {
       const [result] = await pool.execute(
-        `INSERT INTO users (username, password_hash, role)
-         VALUES (:username, :passwordHash, :role)`,
+        `INSERT INTO users (username, password_hash, role, must_change_password)
+         VALUES (:username, :passwordHash, :role, 1)`,
         { username, passwordHash, role }
       );
 
       const [rows] = await pool.execute(
-        `SELECT id, username, role, created_at, updated_at
+        `SELECT id, username, role, must_change_password, created_at, updated_at
          FROM users
          WHERE id = :id`,
         { id: result.insertId }
