@@ -1,13 +1,34 @@
 import { ArrowUpRight, Award, Building2, ContactRound, Search, ShieldCheck, Smartphone, UserPlus } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { APP_DOWNLOAD_URL } from '../config/appLinks.js';
 import { api } from '../services/api.js';
 
 function initials(name = '') {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
 }
 
-export function DashboardView({ token, onNavigate, user }) {
+function AnimatedNumber({ value }) {
+  const [visibleValue, setVisibleValue] = useState(0);
+  useEffect(() => {
+    const target = Number(value) || 0;
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) { setVisibleValue(target); return undefined; }
+    let frameId;
+    let startTime;
+    const duration = 760;
+    function tick(now) {
+      if (startTime === undefined) startTime = now;
+      const progress = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - (1 - progress) ** 3;
+      setVisibleValue(Math.round(target * eased));
+      if (progress < 1) frameId = window.requestAnimationFrame(tick);
+    }
+    frameId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frameId);
+  }, [value]);
+  return visibleValue.toLocaleString('fr-FR');
+}
+
+export function DashboardView({ token, onNavigate, onInstall, user }) {
   const [pastors, setPastors] = useState([]);
   const [postes, setPostes] = useState([]);
   const [fonctions, setFonctions] = useState([]);
@@ -65,7 +86,7 @@ export function DashboardView({ token, onNavigate, user }) {
       </div>
 
       <section className={`metric-grid${metrics.length === 3 ? ' three-metrics' : ''}`} aria-label="Indicateurs principaux">
-        {metrics.map((metric) => { const Icon = metric.icon; return <article className="metric-card" key={metric.label}><div><span>{metric.label}</span><strong>{metric.value.toLocaleString('fr-FR')}</strong><small>{metric.note}</small></div><span className="metric-icon"><Icon size={20} /></span></article>; })}
+        {metrics.map((metric) => { const Icon = metric.icon; const destination = metric.label.includes('Entités') ? (isAdmin ? 'addPoste' : 'directory') : metric.label.includes('Fonctions') ? (isAdmin ? 'addGrade' : 'directory') : metric.label.includes('Utilisateurs') ? 'users' : 'directory'; return <button className="metric-card metric-card-button" type="button" key={metric.label} onClick={() => onNavigate(destination)} aria-label={`${metric.label}: ${metric.value}`}><div><span>{metric.label}</span><strong><AnimatedNumber value={metric.value} /></strong><small>{metric.note}</small></div><span className="metric-icon"><Icon size={20} /></span></button>; })}
       </section>
 
       <section className="dashboard-insights">
@@ -85,7 +106,7 @@ export function DashboardView({ token, onNavigate, user }) {
         <article className="dashboard-data-panel recent-panel"><header className="dashboard-panel-heading"><h2>Derniers serviteurs enregistrés</h2><button className="text-link" type="button" onClick={() => onNavigate('directory')}>Ouvrir l’annuaire</button></header><div className="dashboard-table-wrap"><table className="dashboard-table"><thead><tr><th>Serviteur</th><th>Fonction</th><th>Poste</th><th>Entité</th><th>Fiche</th></tr></thead><tbody>{pastors.slice(0, 5).map((pastor) => <tr key={pastor.id}><td><span className="table-person"><span className="mini-avatar">{initials(pastor.nom)}</span><strong>{pastor.degre} {pastor.nom}</strong></span></td><td><span className="function-pill">{pastor.degre}</span></td><td>{pastor.poste}</td><td>{pastor.entite || '—'}</td><td><button type="button" className="table-icon-button" aria-label={`Voir ${pastor.nom}`} onClick={() => onNavigate('directory')}><ArrowUpRight size={16} /></button></td></tr>)}</tbody></table></div></article>
         <article className="dashboard-data-panel entities-preview"><header className="dashboard-panel-heading"><h2>Aperçu des entités</h2><span>{postes.length} entités</span></header><div className="entity-preview-list">{postes.slice(0, 5).map((poste) => <div key={poste.id}><span><strong>{poste.nom}</strong><small>{poste.region || 'Région non renseignée'}</small></span><span className="entity-count">{pastors.filter((pastor) => pastor.poste === poste.nom).length}</span></div>)}</div></article>
       </section>
-      {isAdmin ? <a className="dashboard-mobile-link" href={APP_DOWNLOAD_URL} target="_blank" rel="noreferrer"><Smartphone size={16} /> Application Android</a> : null}
+      <button className="dashboard-mobile-link" type="button" onClick={onInstall}><Smartphone size={16} /> Installer sur mobile</button>
     </main>
   );
 }

@@ -14,7 +14,7 @@ const initialPastor = {
   poste: '',
   telephone: '',
   email: '',
-  date_affectation: ''
+  date_naissance: ''
 };
 
 export function AdminView({ token }) {
@@ -90,7 +90,7 @@ export function AdminView({ token }) {
       await api.createPastor(token, {
         ...pastorForm,
         email: pastorForm.email || null,
-        date_affectation: pastorForm.date_affectation || null
+        date_naissance: pastorForm.date_naissance || null
       });
       setPastorForm({ ...initialPastor, poste: pastorForm.poste });
       setMessage('Serviteur ajoute.');
@@ -281,8 +281,8 @@ export function AdminView({ token }) {
                 <span>Affectation</span>
                 <input
                   type="date"
-                  value={pastorForm.date_affectation}
-                  onChange={(event) => updatePastorField('date_affectation', event.target.value)}
+                  value={pastorForm.date_naissance}
+                  onChange={(event) => updatePastorField('date_naissance', event.target.value)}
                 />
               </label>
             </div>

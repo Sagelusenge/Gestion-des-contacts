@@ -1,11 +1,13 @@
 {
-  "name": "Annuaire CBCA",
-  "short_name": "CBCA",
-  "description": "Annuaire rapide des pasteurs CBCA",
+  "id": "/",
+  "name": "CBCA Connect — Annuaire pastoral",
+  "short_name": "CBCA Connect",
+  "description": "Annuaire pastoral sécurisé de la CBCA",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#123f8c",
+  "theme_color": "#006689",
   "icons": [
     {
       "src": "/cbca-logo.png",

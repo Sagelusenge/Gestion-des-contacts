@@ -268,7 +268,7 @@ export function printPastorsList(pastors, options = {}) {
           <td>${escapeHtml(pastor.entite || '-')}</td>
           <td>${escapeHtml(pastor.telephone)}</td>
           <td>${escapeHtml(pastor.email || '-')}</td>
-          <td>${escapeHtml(pastor.date_affectation ? String(pastor.date_affectation).slice(0, 10) : '-')}</td>
+          <td>${escapeHtml(pastor.date_naissance ? String(pastor.date_naissance).slice(0, 10) : '-')}</td>
         </tr>
       `
     )

@@ -1,5 +1,4 @@
-import { BadgePlus, Building2, ContactRound, LayoutDashboard, LogOut, MapPinned, Smartphone, UserPlus, Users, X } from 'lucide-react';
-import { APP_DOWNLOAD_URL } from '../config/appLinks.js';
+import { BadgePlus, Building2, ContactRound, LayoutDashboard, Logs, LogOut, MapPinned, Settings, Smartphone, UserPlus, Users, X } from 'lucide-react';
 
 const navItems = [
   { id: 'dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
@@ -7,10 +6,11 @@ const navItems = [
   { id: 'addPastor', label: 'Gestion des serviteurs', icon: UserPlus, adminOnly: true },
   { id: 'addPoste', label: 'Entités et postes', icon: MapPinned, adminOnly: true },
   { id: 'addFonction', label: 'Fonctions', icon: BadgePlus, adminOnly: true },
-  { id: 'users', label: 'Rôles et utilisateurs', icon: Users, adminOnly: true }
+  { id: 'users', label: 'Rôles et utilisateurs', icon: Users, adminOnly: true },
+  { id: 'audit', label: 'Journal d’audit', icon: Logs, adminOnly: true }
 ];
 
-export function Sidebar({ activeView, onViewChange, onLogout, user, mobileOpen = false, onMobileClose = () => {} }) {
+export function Sidebar({ activeView, onViewChange, onLogout, onInstall, user, mobileOpen = false, onMobileClose = () => {} }) {
   const isAdmin = user?.role === 'admin';
   const filteredItems = navItems.filter((item) => !item.adminOnly || isAdmin);
 
@@ -53,7 +53,8 @@ export function Sidebar({ activeView, onViewChange, onLogout, user, mobileOpen =
         })}</div> : null}
         <div className="side-nav-section side-account-section">
           <span className="side-nav-heading">Compte</span>
-          <a className="side-link" href={APP_DOWNLOAD_URL} target="_blank" rel="noreferrer"><Smartphone size={18} /><span>Application Android</span></a>
+          <button className={activeView === 'settings' ? 'side-link active' : 'side-link'} type="button" onClick={() => onViewChange('settings')}><Settings size={18} /><span>Paramètres du compte</span></button>
+          <button className="side-link" type="button" onClick={onInstall}><Smartphone size={18} /><span>Installer sur mobile</span></button>
           <button className="side-link side-logout" type="button" onClick={onLogout}><LogOut size={18} /><span>Déconnexion</span></button>
         </div>
       </nav>

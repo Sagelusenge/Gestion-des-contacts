@@ -1,9 +1,8 @@
-import { Download, Eye, EyeOff, LockKeyhole, Moon, ShieldCheck, Sun, UserRound } from 'lucide-react';
+import { Eye, EyeOff, LockKeyhole, Moon, ShieldCheck, Smartphone, Sun, UserRound } from 'lucide-react';
 import { useState } from 'react';
-import { APP_DOWNLOAD_URL } from '../config/appLinks.js';
 import { api } from '../services/api.js';
 
-export function LoginView({ onLogin, theme, onThemeToggle }) {
+export function LoginView({ onLogin, theme, onThemeToggle, onInstall }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -99,10 +98,7 @@ export function LoginView({ onLogin, theme, onThemeToggle }) {
             {isLoading ? 'Connexion...' : 'Se connecter'}
           </button>
 
-          <a className="login-download-link" href={APP_DOWNLOAD_URL} target="_blank" rel="noreferrer">
-            <Download size={18} />
-            Télécharger l’application Android
-          </a>
+          <button className="login-install-link" type="button" onClick={onInstall}><Smartphone size={17} /> Installer sur mobile</button>
           </form>
           <p className="login-security-note"><ShieldCheck size={16} /> Connexion chiffrée · Comptes gérés par l’administrateur</p>
         </div>

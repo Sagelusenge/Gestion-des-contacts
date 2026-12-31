@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import { env } from './config/env.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
+import { auditRequests } from './middleware/audit.js';
 import appreciationRoutes from './routes/appreciations.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import broadcastRoutes from './routes/broadcasts.routes.js';
@@ -23,6 +24,7 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'cbca-annuaire-api' });
 });
 
+app.use('/api', auditRequests);
 app.use('/api/auth', authRoutes);
 app.use('/api/appreciations', appreciationRoutes);
 app.use('/api/broadcasts', broadcastRoutes);

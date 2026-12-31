@@ -1,15 +1,17 @@
-import { Download, Menu, Moon, RefreshCw, Sun, X } from 'lucide-react';
+import { Menu, Moon, RefreshCw, Smartphone, Sun, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { AddPastorView } from './components/AddPastorView.jsx';
 import { AddFonctionView } from './components/AddGradeView.jsx';
 import { AddPosteView } from './components/AddPosteView.jsx';
+import { AccountSettingsView } from './components/AccountSettingsView.jsx';
+import { AuditView } from './components/AuditView.jsx';
 import { ChangePasswordView } from './components/ChangePasswordView.jsx';
 import { DashboardView } from './components/DashboardView.jsx';
 import { DirectoryView } from './components/DirectoryView.jsx';
 import { LoginView } from './components/LoginView.jsx';
+import { PwaInstallModal } from './components/PwaInstallModal.jsx';
 import { Sidebar } from './components/Sidebar.jsx';
 import { UsersView } from './components/UsersView.jsx';
-import { APP_DOWNLOAD_URL } from './config/appLinks.js';
 
 const SESSION_KEY = 'cbca_session';
 const THEME_KEY = 'cbca_theme';
@@ -38,6 +40,14 @@ const pageMeta = {
   users: {
     title: 'Rôles & Utilisateurs',
     subtitle: 'Gérer les comptes utilisateurs et attribuer les rôles d’accès'
+  },
+  audit: {
+    title: 'Journal d’audit',
+    subtitle: 'Consulter les connexions et les actions réalisées par les utilisateurs'
+  },
+  settings: {
+    title: 'Paramètres du compte',
+    subtitle: 'Gérer votre profil et sécuriser votre accès'
   }
 };
 
@@ -61,6 +71,8 @@ export default function App() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState('');
   const [directoryQuery, setDirectoryQuery] = useState('');
+  const [installPrompt, setInstallPrompt] = useState(null);
+  const [isInstallHelpOpen, setIsInstallHelpOpen] = useState(false);
   const token = session?.token;
   const user = session?.user;
   const isAdmin = user?.role === 'admin';
@@ -73,11 +85,15 @@ export default function App() {
     }
 
     if (activeView === 'dashboard') {
-      return <DashboardView token={token} onNavigate={setActiveView} user={user} />;
+      return <DashboardView token={token} onNavigate={setActiveView} onInstall={handlePwaInstall} user={user} />;
     }
 
     if (activeView === 'directory') {
       return <DirectoryView token={token} onUnauthorized={handleLogout} user={user} initialQuery={directoryQuery} />;
+    }
+
+    if (activeView === 'settings') {
+      return <AccountSettingsView token={token} user={user} onSessionUpdate={handleSessionUpdate} />;
     }
 
     if (!isAdmin) {
@@ -100,8 +116,12 @@ export default function App() {
       return <UsersView token={token} currentUser={user} />;
     }
 
+    if (activeView === 'audit') {
+      return <AuditView token={token} />;
+    }
+
     return <DirectoryView token={token} onUnauthorized={handleLogout} user={user} initialQuery={directoryQuery} />;
-  }, [activeView, session, token, user, isAdmin, directoryQuery]);
+  }, [activeView, session, token, user, isAdmin, directoryQuery, installPrompt]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -110,6 +130,20 @@ export default function App() {
 
   useEffect(() => {
     localStorage.removeItem(SESSION_KEY);
+  }, []);
+
+  useEffect(() => {
+    function captureInstallPrompt(event) {
+      event.preventDefault();
+      setInstallPrompt(event);
+    }
+    function clearInstallPrompt() { setInstallPrompt(null); }
+    window.addEventListener('beforeinstallprompt', captureInstallPrompt);
+    window.addEventListener('appinstalled', clearInstallPrompt);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', captureInstallPrompt);
+      window.removeEventListener('appinstalled', clearInstallPrompt);
+    };
   }, []);
 
   function handleLogin(nextSession) {
@@ -127,6 +161,20 @@ export default function App() {
     setActiveView('dashboard');
   }
 
+  function handleSessionUpdate(nextSession) {
+    setSession(nextSession);
+  }
+
+  async function handlePwaInstall() {
+    if (!installPrompt) {
+      setIsInstallHelpOpen(true);
+      return;
+    }
+    await installPrompt.prompt();
+    const choice = await installPrompt.userChoice;
+    if (choice?.outcome === 'accepted') setInstallPrompt(null);
+  }
+
   function handleLogout() {
     localStorage.removeItem(SESSION_KEY);
     setSession(null);
@@ -138,17 +186,17 @@ export default function App() {
   }
 
   if (!session) {
-    return <LoginView onLogin={handleLogin} theme={theme} onThemeToggle={toggleTheme} />;
+    return <><LoginView onLogin={handleLogin} theme={theme} onThemeToggle={toggleTheme} onInstall={handlePwaInstall} /><PwaInstallModal open={isInstallHelpOpen} onClose={() => setIsInstallHelpOpen(false)} /></>;
   }
 
   if (session.user?.mustChangePassword) {
-    return <ChangePasswordView session={session} onPasswordChanged={handlePasswordChanged} onLogout={handleLogout} />;
+    return <><ChangePasswordView session={session} onPasswordChanged={handlePasswordChanged} onLogout={handleLogout} /><PwaInstallModal open={isInstallHelpOpen} onClose={() => setIsInstallHelpOpen(false)} /></>;
   }
 
   return (
     <div className="admin-shell">
       {mobileNavOpen ? <button className="mobile-nav-backdrop" type="button" aria-label="Fermer le menu" onClick={() => setMobileNavOpen(false)} /> : null}
-      <Sidebar activeView={activeView} onViewChange={navigateTo} onLogout={handleLogout} user={user} mobileOpen={mobileNavOpen} onMobileClose={() => setMobileNavOpen(false)} />
+      <Sidebar activeView={activeView} onViewChange={navigateTo} onLogout={handleLogout} onInstall={handlePwaInstall} user={user} mobileOpen={mobileNavOpen} onMobileClose={() => setMobileNavOpen(false)} />
 
       <section className="admin-workspace">
         <header className="workspace-header">
@@ -168,16 +216,17 @@ export default function App() {
               {isDark ? <Sun size={20} /> : <Moon size={20} />}
               <span>{isDark ? 'Mode clair' : 'Mode sombre'}</span>
             </button>
-            <a className="profile-menu" href={APP_DOWNLOAD_URL} target="_blank" rel="noreferrer" aria-label={`Application Android, compte ${user?.username || ''}`}>
-              <span className="profile-avatar">{String(user?.username || 'CB').slice(0, 2).toUpperCase()}</span>
+            <button className="workspace-tool install-app-button" type="button" onClick={handlePwaInstall}><Smartphone size={16} /><span>Installer sur mobile</span></button>
+            <button className="profile-menu" type="button" onClick={() => navigateTo('settings')} aria-label={`Paramètres du compte ${user?.username || ''}`}>
+              <span className="profile-avatar">{user?.profileImage ? <img src={user.profileImage} alt="" /> : String(user?.username || 'CB').slice(0, 2).toUpperCase()}</span>
               <span className="profile-copy"><strong>{user?.username}</strong><small>{isAdmin ? 'Administrateur' : 'Lecteur'}</small></span>
-              <Download size={15} />
-            </a>
+            </button>
           </div>
         </header>
 
         <div className="workspace-content">{content}</div>
       </section>
+      <PwaInstallModal open={isInstallHelpOpen} onClose={() => setIsInstallHelpOpen(false)} />
     </div>
   );
 }

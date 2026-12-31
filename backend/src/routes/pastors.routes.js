@@ -18,6 +18,7 @@ const PASTOR_FIELDS = `
   telephone,
   email,
   date_affectation,
+  date_naissance,
   created_at,
   updated_at
 `;
@@ -70,7 +71,7 @@ async function readPastorPayload(body) {
     entite: body.entite ? String(body.entite).trim() : null,
     telephone: String(body.telephone || '').trim(),
     email: body.email ? String(body.email).trim() : null,
-    date_affectation: body.date_affectation ? String(body.date_affectation).trim() : null
+    date_naissance: body.date_naissance ? String(body.date_naissance).trim() : null
   };
 
   if (!payload.nom) {
@@ -200,8 +201,8 @@ router.post(
     const payload = await readPastorPayload(req.body);
 
     const [result] = await pool.execute(
-      `INSERT INTO pastors (id_serviteur, nom, degre, poste, entite, telephone, email, date_affectation)
-       VALUES (:id_serviteur, :nom, :degre, :poste, :entite, :telephone, :email, :date_affectation)`,
+      `INSERT INTO pastors (id_serviteur, nom, degre, poste, entite, telephone, email, date_naissance)
+       VALUES (:id_serviteur, :nom, :degre, :poste, :entite, :telephone, :email, :date_naissance)`,
       payload
     );
 
@@ -248,7 +249,7 @@ router.post(
           region: String(row.region || row.Region || '').trim(),
           telephone: String(row.telephone || row.Telephone || row['Téléphone'] || row['NUMERO DE TELEPHONE'] || row.phone || '').trim() || null,
           email: row.email || row.Email ? String(row.email || row.Email).trim() : null,
-          date_affectation: normalizeImportDate(row.date_affectation || row.Affectation || row['Date affectation'])
+          date_naissance: normalizeImportDate(row.date_naissance || row['Date de naissance'] || row['Date naissance'])
         };
 
         if (!payload.nom || !payload.degre || !payload.poste) {
@@ -302,8 +303,8 @@ router.post(
         }
 
         await connection.execute(
-          `INSERT INTO pastors (id_serviteur, nom, degre, poste, entite, telephone, email, date_affectation)
-           VALUES (:id_serviteur, :nom, :degre, :poste, :entite, :telephone, :email, :date_affectation)
+          `INSERT INTO pastors (id_serviteur, nom, degre, poste, entite, telephone, email, date_naissance)
+           VALUES (:id_serviteur, :nom, :degre, :poste, :entite, :telephone, :email, :date_naissance)
            ON DUPLICATE KEY UPDATE
              id_serviteur = VALUES(id_serviteur),
              nom = VALUES(nom),
@@ -312,7 +313,7 @@ router.post(
              entite = VALUES(entite),
              telephone = VALUES(telephone),
              email = VALUES(email),
-             date_affectation = VALUES(date_affectation)`,
+             date_naissance = VALUES(date_naissance)`,
           {
             id_serviteur: payload.id_serviteur,
             nom: payload.nom,
@@ -321,7 +322,7 @@ router.post(
             entite: payload.entite,
             telephone: payload.telephone,
             email: payload.email || null,
-            date_affectation: payload.date_affectation || null
+            date_naissance: payload.date_naissance || null
           }
         );
 
@@ -359,7 +360,7 @@ router.put(
            entite = :entite,
            telephone = :telephone,
            email = :email,
-           date_affectation = :date_affectation
+           date_naissance = :date_naissance
        WHERE id = :id`,
       { ...payload, id }
     );

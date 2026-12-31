@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash VARCHAR(255) NOT NULL,
   role ENUM('admin', 'viewer') NOT NULL DEFAULT 'viewer',
   must_change_password TINYINT(1) NOT NULL DEFAULT 0,
+  profile_image MEDIUMTEXT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
@@ -62,6 +63,7 @@ CREATE TABLE IF NOT EXISTS pastors (
   telephone VARCHAR(20) NULL,
   email VARCHAR(100) NULL,
   date_affectation DATE NULL,
+  date_naissance DATE NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
@@ -74,6 +76,21 @@ CREATE TABLE IF NOT EXISTS pastors (
   KEY idx_pastors_date_affectation (date_affectation),
   KEY idx_pastors_telephone (telephone),
   FULLTEXT KEY ftx_pastors_search (nom, degre, poste)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id INT UNSIGNED NULL,
+  actor_username VARCHAR(60) NOT NULL,
+  method VARCHAR(10) NOT NULL,
+  route VARCHAR(255) NOT NULL,
+  status_code SMALLINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_audit_created_at (created_at),
+  KEY idx_audit_user_created (user_id, created_at),
+  KEY idx_audit_action_created (method, created_at),
+  CONSTRAINT fk_audit_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS payments (

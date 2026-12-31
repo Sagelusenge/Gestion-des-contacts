@@ -13,7 +13,7 @@ const initialPastor = {
   entite: '',
   telephone: '',
   email: '',
-  date_affectation: ''
+  date_naissance: ''
 };
 
 function normalizeSearch(value) {
@@ -109,7 +109,7 @@ export function AddPastorView({ token }) {
       entite: pastor.entite || '',
       telephone: pastor.telephone || '',
       email: pastor.email || '',
-      date_affectation: pastor.date_affectation ? String(pastor.date_affectation).slice(0, 10) : ''
+      date_naissance: pastor.date_naissance ? String(pastor.date_naissance).slice(0, 10) : ''
     });
     setMessage('');
     setError('');
@@ -125,12 +125,12 @@ export function AddPastorView({ token }) {
       { label: 'Entite', value: pastor.entite },
       { label: 'Telephone', value: pastor.telephone },
       { label: 'Email', value: pastor.email },
-      { label: "Date d'affectation", value: pastor.date_affectation }
+      { label: 'Date de naissance', value: pastor.date_naissance }
     ]);
   }
 
   function exportExcelFile() {
-    const headers = ['ID-SO_PA', 'Nom', 'Fonction', 'Poste', 'Entite', 'Region', 'Telephone', 'Email', 'Date affectation'];
+    const headers = ['ID-SO_PA', 'Nom', 'Fonction', 'Poste', 'Entite', 'Region', 'Telephone', 'Email', 'Date de naissance'];
     const regionByPoste = new Map(postes.map((poste) => [poste.nom, poste.region || '']));
     const rows = pastors.map((pastor) => ({
       'ID-SO_PA': pastor.id_serviteur || '',
@@ -141,7 +141,7 @@ export function AddPastorView({ token }) {
       Region: regionByPoste.get(pastor.poste) || '',
       Telephone: pastor.telephone,
       Email: pastor.email || '',
-      'Date affectation': pastor.date_affectation ? String(pastor.date_affectation).slice(0, 10) : ''
+      'Date de naissance': pastor.date_naissance ? String(pastor.date_naissance).slice(0, 10) : ''
     }));
     const worksheet = XLSX.utils.json_to_sheet(rows, { header: headers });
     worksheet['!cols'] = [
@@ -254,7 +254,7 @@ export function AddPastorView({ token }) {
         region: pickExcelValue(row, ['Region', 'Région']),
         telephone: pickExcelValue(row, ['Telephone', 'Téléphone', 'NUMERO DE TELEPHONE', 'Phone']),
         email: pickExcelValue(row, ['Email']),
-        date_affectation: normalizeExcelDate(pickExcelValue(row, ['Date affectation', 'Affectation', 'Date']))
+        date_naissance: normalizeExcelDate(pickExcelValue(row, ['Date de naissance', 'Date naissance', 'Birth date']))
       }));
       const payload = await api.importPastors(token, rows);
       const summary = payload.data;
@@ -281,7 +281,7 @@ export function AddPastorView({ token }) {
       const payload = {
         ...form,
         email: form.email || null,
-        date_affectation: form.date_affectation || null
+        date_naissance: form.date_naissance || null
       };
 
       if (editingPastorId) {
@@ -412,8 +412,8 @@ export function AddPastorView({ token }) {
             <input type="email" value={form.email} onChange={(event) => updateField('email', event.target.value)} />
           </label>
           <label className="field dark-field">
-            <span>Date d'affectation</span>
-            <input type="date" value={form.date_affectation} onChange={(event) => updateField('date_affectation', event.target.value)} />
+            <span>Date de naissance</span>
+            <input type="date" value={form.date_naissance} onChange={(event) => updateField('date_naissance', event.target.value)} />
           </label>
         </div>
 

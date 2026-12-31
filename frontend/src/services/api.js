@@ -35,6 +35,8 @@ async function request(path, { token, method = 'GET', body } = {}) {
 export const api = {
   login: (credentials) => request('/auth/login', { method: 'POST', body: credentials }),
   changePassword: (token, data) => request('/auth/change-password', { token, method: 'POST', body: data }),
+  getMe: (token) => request('/auth/me', { token }),
+  updateMe: (token, data) => request('/auth/me', { token, method: 'PATCH', body: data }),
   getGrades: (token) => request('/grades', { token }),
   createGrade: (token, data) => request('/grades', { token, method: 'POST', body: data }),
   updateGrade: (token, id, data) => request(`/grades/${id}`, { token, method: 'PUT', body: data }),
@@ -64,6 +66,8 @@ export const api = {
   deletePoste: (token, id) => request(`/postes/${id}`, { token, method: 'DELETE' }),
   getUsers: (token) => request('/auth/users', { token }),
   createUser: (token, data) => request('/auth/users', { token, method: 'POST', body: data }),
+  updateUser: (token, id, data) => request(`/auth/users/${id}`, { token, method: 'PATCH', body: data }),
   updateUserRole: (token, id, role) => request(`/auth/users/${id}/role`, { token, method: 'PATCH', body: { role } }),
-  deleteUser: (token, id) => request(`/auth/users/${id}`, { token, method: 'DELETE' })
+  deleteUser: (token, id) => request(`/auth/users/${id}`, { token, method: 'DELETE' }),
+  getAuditLogs: (token, params = {}) => request(`/auth/audit?${new URLSearchParams(params).toString()}`, { token })
 };

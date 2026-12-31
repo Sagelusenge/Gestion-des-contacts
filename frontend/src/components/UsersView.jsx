@@ -1,4 +1,4 @@
-import { Shield, ShieldAlert, Trash2, UserPlus, Users, Search, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Pencil, Trash2, UserPlus, Users, Search, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../services/api.js';
 import { Modal } from './Modal.jsx';
@@ -23,6 +23,8 @@ export function UsersView({ token, currentUser }) {
   const [error, setError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState(null);
+  const [editForm, setEditForm] = useState({ username: '', role: 'viewer', password: '' });
   const [userSearch, setUserSearch] = useState('');
 
   const sortedUsers = useMemo(() => {
@@ -101,6 +103,23 @@ export function UsersView({ token, currentUser }) {
     } catch (updateError) {
       setError(updateError.message);
     }
+  }
+
+  function openEditUser(u) {
+    setEditingUser(u);
+    setEditForm({ username: u.username, role: u.role, password: '' });
+    setError(''); setMessage('');
+  }
+
+  async function handleUpdateUser(event) {
+    event.preventDefault(); setError(''); setMessage(''); setIsSaving(true);
+    try {
+      await api.updateUser(token, editingUser.id, editForm);
+      setMessage(`Le compte ${editForm.username} a été modifié avec succès.${editForm.password ? ' Le changement de mot de passe est requis à sa prochaine connexion.' : ''}`);
+      setEditingUser(null);
+      await loadUsers();
+    } catch (updateError) { setError(updateError.message); }
+    finally { setIsSaving(false); }
   }
 
   async function handleDelete(userId, username) {
@@ -228,7 +247,7 @@ export function UsersView({ token, currentUser }) {
                       textTransform: 'uppercase'
                     }}
                   >
-                    {u.username.charAt(0)}
+                    {u.profile_image ? <img src={u.profile_image} alt="" /> : u.username.charAt(0)}
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -255,6 +274,7 @@ export function UsersView({ token, currentUser }) {
                 </div>
 
                 <div className="row-actions" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <button className="row-action update" type="button" onClick={() => openEditUser(u)} aria-label={`Modifier ${u.username}`} title="Modifier l’utilisateur"><Pencil size={16} /></button>
                   <select
                     value={u.role}
                     onChange={(e) => handleRoleChange(u.id, e.target.value)}
@@ -293,6 +313,15 @@ export function UsersView({ token, currentUser }) {
           {sortedUsers.length === 0 ? <p className="notice">Aucun utilisateur trouvé.</p> : null}
         </div>
       </article>
+      {editingUser ? <Modal title={`Modifier ${editingUser.username}`} onClose={() => setEditingUser(null)}>
+        <form className="dark-form-panel modal-form" onSubmit={handleUpdateUser}>
+          <label className="field dark-field"><span>Adresse email / nom utilisateur</span><input type="email" value={editForm.username} onChange={(event) => setEditForm((current) => ({ ...current, username: event.target.value }))} required /></label>
+          <label className="field dark-field"><span>Rôle</span><select value={editForm.role} onChange={(event) => setEditForm((current) => ({ ...current, role: event.target.value }))}><option value="viewer">Lecteur</option><option value="admin">Administrateur</option></select></label>
+          <label className="field dark-field"><span>Nouveau mot de passe provisoire (optionnel)</span><input type="password" minLength={8} autoComplete="new-password" value={editForm.password} onChange={(event) => setEditForm((current) => ({ ...current, password: event.target.value }))} placeholder="Laisser vide pour ne pas le modifier" /></label>
+          {error ? <p className="notice error" role="alert">{error}</p> : null}
+          <button className="admin-primary" type="submit" disabled={isSaving}><Pencil size={16} /> {isSaving ? 'Enregistrement…' : 'Enregistrer les modifications'}</button>
+        </form>
+      </Modal> : null}
     </section>
   );
 }
