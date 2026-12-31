@@ -53,6 +53,7 @@ export function LoginView({ onLogin, theme, onThemeToggle, onInstall }) {
         </aside>
 
         <div className="login-form-panel">
+          <img className="login-mobile-logo" src="/cbca-logo.png" alt="Logo CBCA" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = '/cbca-logo.jpg'; }} />
           <p className="eyebrow">Espace sécurisé</p>
           <h2 id="login-title">Connexion à votre espace</h2>
           <p className="login-intro">Accès réservé aux utilisateurs autorisés par l’administration de la CBCA.</p>

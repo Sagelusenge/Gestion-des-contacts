@@ -24,6 +24,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .login-theme-toggle { position: fixed; top: 20px; right: 20px; z-index: 5; min-height: 40px; }
 .login-download-link { width: max-content; }
 .login-brand-panel .brand-mark.cbca-logo { flex: 0 0 auto; }
+.login-mobile-logo { display: none; }
+.login-install-link { width: 100%; min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; border: 1px solid #b8d9e8; border-radius: 9px; background: #f0f9fc; color: #005573; font-size: 13px; font-weight: 600; transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease; }
+.login-install-link:hover { transform: translateY(-1px); border-color: var(--cbca-primary); background: #e1f3f8; }
+.login-install-link svg { flex: 0 0 auto; }
+.logout-confirm-content { display: grid; gap: 20px; padding: 20px; }
+.logout-confirm-content p { color: var(--cbca-text); font-size: 14px; line-height: 1.6; }
+.logout-confirm-content > div { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
 
 /* App frame and navigation */
 .admin-shell { min-height: 100vh; grid-template-columns: 256px minmax(0, 1fr); background: var(--cbca-bg); color: var(--cbca-text); }
@@ -337,14 +344,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .dashboard-side-stack { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 680px) {
-  .login-screen { align-items: start; padding: 70px 12px 12px; }
-  .login-panel { width: min(100%, 520px); max-width: 520px; min-height: 0; grid-template-columns: minmax(0,1fr); border-radius: 10px; }
-  .login-brand-panel { min-height: 300px; padding: 24px; }
-  .login-brand-panel .brand-mark.cbca-logo { width: 48px; height: 48px; margin-bottom: 18px; }
-  .login-brand-panel h1 { max-width: none; margin-top: 14px; font-size: 27px; }
-  .login-brand-copy { margin-top: 8px; font-size: 13px; line-height: 1.55; }
-  .login-brand-footer { margin-top: 20px; padding-top: 14px; }
-  .login-form-panel { padding: 28px 24px 30px; }
+  .login-screen { min-height: 100dvh; place-items: center; padding: 76px 16px 24px; }
+  .login-panel { width: min(100%, 460px); max-width: 460px; min-height: 0; grid-template-columns: minmax(0,1fr); border: 1px solid var(--cbca-border); border-radius: 14px; box-shadow: 0 18px 50px rgba(15,23,42,.09); }
+  .login-brand-panel { display: none; }
+  .login-form-panel { display: flex; flex-direction: column; align-items: center; padding: 30px 24px 26px; }
+  .login-mobile-logo { width: 60px; height: 60px; display: block; margin: 0 auto 18px; border-radius: 13px; object-fit: contain; }
+  .login-form-panel > .eyebrow, .login-form-panel > h2, .login-form-panel > .login-intro, .login-form-panel > .login-form, .login-form-panel > .login-security-note { width: 100%; }
   .login-form-panel h2 { font-size: 24px; }
   .login-security-note { margin-top: 20px; }
   .login-form { margin-top: 20px; }
@@ -404,13 +409,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .modal-dialog, .modal-dialog.modal-wide { width: min(100%, 560px); max-height: 90dvh; border-radius: 12px; animation-name: modal-enter; }
 }
 @media (max-width: 390px) {
-  .login-brand-panel { padding: 20px; }
-  .login-form-panel { padding: 24px 18px; }
+  .login-form-panel { padding: 25px 18px 22px; }
   .metric-grid, .three-metrics { grid-template-columns: minmax(0,1fr); }
   .metric-card { min-height: 92px; }
   .directory-heading-actions { gap: 5px; }
   .directory-heading .secondary-action { font-size: 10px; }
   .view-switch button { padding: 0 7px; }
+}
+@media (max-width: 420px) {
+  .logout-confirm-content > div { flex-direction: column-reverse; }
+  .logout-confirm-content > div > button { width: 100%; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

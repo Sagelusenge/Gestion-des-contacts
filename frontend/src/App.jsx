@@ -1,4 +1,4 @@
-import { Menu, Moon, RefreshCw, Smartphone, Sun, X } from 'lucide-react';
+import { LogOut, Menu, Moon, RefreshCw, Smartphone, Sun, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { AddPastorView } from './components/AddPastorView.jsx';
 import { AddFonctionView } from './components/AddGradeView.jsx';
@@ -9,6 +9,7 @@ import { ChangePasswordView } from './components/ChangePasswordView.jsx';
 import { DashboardView } from './components/DashboardView.jsx';
 import { DirectoryView } from './components/DirectoryView.jsx';
 import { LoginView } from './components/LoginView.jsx';
+import { Modal } from './components/Modal.jsx';
 import { PwaInstallModal } from './components/PwaInstallModal.jsx';
 import { Sidebar } from './components/Sidebar.jsx';
 import { UsersView } from './components/UsersView.jsx';
@@ -73,6 +74,7 @@ export default function App() {
   const [directoryQuery, setDirectoryQuery] = useState('');
   const [installPrompt, setInstallPrompt] = useState(null);
   const [isInstallHelpOpen, setIsInstallHelpOpen] = useState(false);
+  const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
   const token = session?.token;
   const user = session?.user;
   const isAdmin = user?.role === 'admin';
@@ -196,7 +198,7 @@ export default function App() {
   return (
     <div className="admin-shell">
       {mobileNavOpen ? <button className="mobile-nav-backdrop" type="button" aria-label="Fermer le menu" onClick={() => setMobileNavOpen(false)} /> : null}
-      <Sidebar activeView={activeView} onViewChange={navigateTo} onLogout={handleLogout} onInstall={handlePwaInstall} user={user} mobileOpen={mobileNavOpen} onMobileClose={() => setMobileNavOpen(false)} />
+      <Sidebar activeView={activeView} onViewChange={navigateTo} onLogout={() => setIsLogoutConfirmOpen(true)} onInstall={handlePwaInstall} user={user} mobileOpen={mobileNavOpen} onMobileClose={() => setMobileNavOpen(false)} />
 
       <section className="admin-workspace">
         <header className="workspace-header">
@@ -227,6 +229,7 @@ export default function App() {
         <div className="workspace-content">{content}</div>
       </section>
       <PwaInstallModal open={isInstallHelpOpen} onClose={() => setIsInstallHelpOpen(false)} />
+      {isLogoutConfirmOpen ? <Modal title="Confirmer la déconnexion" onClose={() => setIsLogoutConfirmOpen(false)}><div className="logout-confirm-content"><p>Voulez-vous vraiment vous déconnecter de CBCA Connect ?</p><div><button className="secondary-action" type="button" onClick={() => setIsLogoutConfirmOpen(false)}>Non, rester connecté</button><button className="admin-primary" type="button" onClick={handleLogout}><LogOut size={16} /> Oui, me déconnecter</button></div></div></Modal> : null}
     </div>
   );
 }
