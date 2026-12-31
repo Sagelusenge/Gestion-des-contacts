@@ -1,0 +1,17 @@
+{
+  "name": "Annuaire CBCA",
+  "short_name": "CBCA",
+  "description": "Annuaire rapide des pasteurs CBCA",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#123f8c",
+  "icons": [
+    {
+      "src": "/cbca-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
